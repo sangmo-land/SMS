@@ -64,7 +64,7 @@ class SmsProviderService
             $message->update([
                 'provider' => 'twilio',
                 'status' => 'failed',
-                'error_message' => $e->getMessage(),
+                'error_message' => $this->exceptionMessage($e),
             ]);
         }
 
@@ -86,6 +86,7 @@ class SmsProviderService
 
         return [
             'verify' => $caBundle ?: (bool) config('services.twilio.verify_ssl', true),
+            'connect_timeout' => (int) config('services.twilio.connect_timeout', 15),
         ];
     }
 
@@ -112,6 +113,15 @@ class SmsProviderService
         }
 
         return $message ?? 'Twilio rejected the SMS request.';
+    }
+
+    private function exceptionMessage(\Throwable $e): string
+    {
+        if (Str::contains($e->getMessage(), ['cURL error 28', 'timed out'])) {
+            return 'Twilio did not respond before the request timed out. Check your internet connection, firewall, or proxy, then try again.';
+        }
+
+        return $e->getMessage();
     }
 
     private function statusFor(?string $twilioStatus): string

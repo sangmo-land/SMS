@@ -36,7 +36,8 @@ return [
         'messaging_service_sid' => env('TWILIO_MESSAGING_SERVICE_SID'),
         'ca_bundle' => env('TWILIO_CA_BUNDLE'),
         'verify_ssl' => env('TWILIO_VERIFY_SSL', true),
-        'timeout' => (int) env('TWILIO_TIMEOUT', 15),
+        'timeout' => (int) env('TWILIO_TIMEOUT', 45),
+        'connect_timeout' => (int) env('TWILIO_CONNECT_TIMEOUT', 15),
     ],
 
     'slack' => [
