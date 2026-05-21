@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'infobip' => [
+        'base_url' => rtrim(env('INFOBIP_BASE_URL', 'https://api.infobip.com'), '/'),
+        'api_key' => env('INFOBIP_API_KEY'),
+        'default_sender' => env('INFOBIP_DEFAULT_SENDER', 'InfoSMS'),
+        'timeout' => (int) env('INFOBIP_TIMEOUT', 15),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
