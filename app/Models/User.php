@@ -17,6 +17,11 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public function smsMessages()
+    {
+        return $this->hasMany(SmsMessage::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

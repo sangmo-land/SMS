@@ -1,176 +1,198 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
 import Dropdown from '@/Components/Dropdown';
-import NavLink from '@/Components/NavLink';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
-export default function AuthenticatedLayout({ header, children }) {
-    const user = usePage().props.auth.user;
+const navigation = [
+    { name: 'Dashboard', href: 'dashboard', active: 'dashboard', marker: 'D' },
+    { name: 'Send SMS', href: 'sms.create', active: 'sms.create', marker: 'S' },
+    { name: 'SMS History', href: 'sms.index', active: 'sms.index', marker: 'H' },
+];
 
-    const [showingNavigationDropdown, setShowingNavigationDropdown] =
-        useState(false);
+function NavItem({ item, mobile = false }) {
+    const isActive = route().current(item.active);
 
     return (
-        <div className="min-h-screen bg-gray-100">
-            <nav className="border-b border-gray-100 bg-white">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="flex h-16 justify-between">
-                        <div className="flex">
-                            <div className="flex shrink-0 items-center">
-                                <Link href="/">
-                                    <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
-                                </Link>
-                            </div>
+        <Link
+            href={route(item.href)}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                isActive
+                    ? mobile
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-white/10 text-white'
+                    : mobile
+                      ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+        >
+            <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
+                    isActive
+                        ? 'bg-blue-500 text-white'
+                        : mobile
+                          ? 'bg-slate-100 text-slate-600'
+                          : 'bg-white/10 text-slate-300'
+                }`}
+            >
+                {item.marker}
+            </span>
+            <span>{item.name}</span>
+        </Link>
+    );
+}
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route('dashboard')}
-                                    active={route().current('dashboard')}
-                                >
-                                    Dashboard
-                                </NavLink>
-                            </div>
-                        </div>
+function Brand() {
+    return (
+        <Link href={route('dashboard')} className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500 text-sm font-black text-white shadow-sm">
+                SD
+            </span>
+            <span>
+                <span className="block text-base font-bold tracking-normal text-white">
+                    SignalDesk
+                </span>
+                <span className="block text-xs font-medium text-slate-400">
+                    Trusted SMS operations
+                </span>
+            </span>
+        </Link>
+    );
+}
 
-                        <div className="hidden sm:ms-6 sm:flex sm:items-center">
-                            <div className="relative ms-3">
-                                <Dropdown>
-                                    <Dropdown.Trigger>
-                                        <span className="inline-flex rounded-md">
-                                            <button
-                                                type="button"
-                                                className="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none"
-                                            >
-                                                {user.name}
+export default function AuthenticatedLayout({
+    title,
+    eyebrow,
+    actions,
+    header,
+    children,
+}) {
+    const user = usePage().props.auth.user;
+    const [showingMobileNav, setShowingMobileNav] = useState(false);
 
-                                                <svg
-                                                    className="-me-0.5 ms-2 h-4 w-4"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 20 20"
-                                                    fill="currentColor"
-                                                >
-                                                    <path
-                                                        fillRule="evenodd"
-                                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                        clipRule="evenodd"
-                                                    />
-                                                </svg>
-                                            </button>
-                                        </span>
-                                    </Dropdown.Trigger>
+    return (
+        <div className="min-h-screen bg-slate-100 text-slate-950">
+            <aside className="fixed inset-y-0 left-0 hidden w-72 flex-col bg-slate-950 px-5 py-6 lg:flex">
+                <Brand />
 
-                                    <Dropdown.Content>
-                                        <Dropdown.Link
-                                            href={route('profile.edit')}
-                                        >
-                                            Profile
-                                        </Dropdown.Link>
-                                        <Dropdown.Link
-                                            href={route('logout')}
-                                            method="post"
-                                            as="button"
-                                        >
-                                            Log Out
-                                        </Dropdown.Link>
-                                    </Dropdown.Content>
-                                </Dropdown>
-                            </div>
-                        </div>
+                <nav className="mt-10 space-y-1">
+                    {navigation.map((item) => (
+                        <NavItem key={item.name} item={item} />
+                    ))}
+                </nav>
 
-                        <div className="-me-2 flex items-center sm:hidden">
+                <div className="mt-auto rounded-lg border border-white/10 bg-white/[0.04] p-4">
+                    <p className="text-xs font-semibold uppercase text-slate-400">
+                        Provider
+                    </p>
+                    <p className="mt-2 text-sm font-semibold text-white">
+                        Manual placeholder
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                        Ready for Infobip, Twilio, Vonage, or Sinch.
+                    </p>
+                </div>
+            </aside>
+
+            <div className="lg:pl-72">
+                <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+                    <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                        <div className="flex items-center gap-3 lg:hidden">
                             <button
+                                type="button"
                                 onClick={() =>
-                                    setShowingNavigationDropdown(
+                                    setShowingMobileNav(
                                         (previousState) => !previousState,
                                     )
                                 }
-                                className="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
+                                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700"
                             >
-                                <svg
-                                    className="h-6 w-6"
-                                    stroke="currentColor"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        className={
-                                            !showingNavigationDropdown
-                                                ? 'inline-flex'
-                                                : 'hidden'
-                                        }
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
-                                    <path
-                                        className={
-                                            showingNavigationDropdown
-                                                ? 'inline-flex'
-                                                : 'hidden'
-                                        }
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M6 18L18 6M6 6l12 12"
-                                    />
-                                </svg>
+                                Menu
                             </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div
-                    className={
-                        (showingNavigationDropdown ? 'block' : 'hidden') +
-                        ' sm:hidden'
-                    }
-                >
-                    <div className="space-y-1 pb-3 pt-2">
-                        <ResponsiveNavLink
-                            href={route('dashboard')}
-                            active={route().current('dashboard')}
-                        >
-                            Dashboard
-                        </ResponsiveNavLink>
-                    </div>
-
-                    <div className="border-t border-gray-200 pb-1 pt-4">
-                        <div className="px-4">
-                            <div className="text-base font-medium text-gray-800">
-                                {user.name}
-                            </div>
-                            <div className="text-sm font-medium text-gray-500">
-                                {user.email}
-                            </div>
-                        </div>
-
-                        <div className="mt-3 space-y-1">
-                            <ResponsiveNavLink href={route('profile.edit')}>
-                                Profile
-                            </ResponsiveNavLink>
-                            <ResponsiveNavLink
-                                method="post"
-                                href={route('logout')}
-                                as="button"
+                            <Link
+                                href={route('dashboard')}
+                                className="flex items-center gap-2"
                             >
-                                Log Out
-                            </ResponsiveNavLink>
+                                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-xs font-black text-white">
+                                    SD
+                                </span>
+                                <span className="text-sm font-bold">
+                                    SignalDesk
+                                </span>
+                            </Link>
+                        </div>
+
+                        <div className="hidden min-w-0 lg:block">
+                            {eyebrow && (
+                                <p className="text-xs font-semibold uppercase text-slate-500">
+                                    {eyebrow}
+                                </p>
+                            )}
+                            {title && (
+                                <h1 className="truncate text-lg font-semibold text-slate-950">
+                                    {title}
+                                </h1>
+                            )}
+                        </div>
+
+                        <div className="ml-auto flex items-center gap-3">
+                            {actions}
+
+                            <Dropdown>
+                                <Dropdown.Trigger>
+                                    <button
+                                        type="button"
+                                        className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left shadow-sm transition hover:border-slate-300"
+                                    >
+                                        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-900 text-xs font-bold text-white">
+                                            {user.name
+                                                .slice(0, 2)
+                                                .toUpperCase()}
+                                        </span>
+                                        <span className="hidden sm:block">
+                                            <span className="block text-sm font-semibold text-slate-900">
+                                                {user.name}
+                                            </span>
+                                            <span className="block text-xs text-slate-500">
+                                                {user.email}
+                                            </span>
+                                        </span>
+                                    </button>
+                                </Dropdown.Trigger>
+
+                                <Dropdown.Content>
+                                    <Dropdown.Link href={route('profile.edit')}>
+                                        Profile
+                                    </Dropdown.Link>
+                                    <Dropdown.Link
+                                        href={route('logout')}
+                                        method="post"
+                                        as="button"
+                                    >
+                                        Log Out
+                                    </Dropdown.Link>
+                                </Dropdown.Content>
+                            </Dropdown>
                         </div>
                     </div>
-                </div>
-            </nav>
 
-            {header && (
-                <header className="bg-white shadow">
-                    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                        {header}
-                    </div>
+                    {showingMobileNav && (
+                        <nav className="space-y-1 border-t border-slate-200 bg-white p-4 lg:hidden">
+                            {navigation.map((item) => (
+                                <NavItem key={item.name} item={item} mobile />
+                            ))}
+                        </nav>
+                    )}
                 </header>
-            )}
 
-            <main>{children}</main>
+                <main className="px-4 py-6 sm:px-6 lg:px-8">
+                    {header && !title && (
+                        <section className="mb-6 rounded-lg border border-slate-200 bg-white px-6 py-5 shadow-sm">
+                            {header}
+                        </section>
+                    )}
+
+                    {children}
+                </main>
+            </div>
         </div>
     );
 }
