@@ -1,12 +1,8 @@
 import Dropdown from '@/Components/Dropdown';
+import LanguageToggle from '@/Components/LanguageToggle';
+import { useLanguage } from '@/i18n';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-
-const navigation = [
-    { name: 'Dashboard', href: 'dashboard', active: 'dashboard', marker: 'D' },
-    { name: 'Send SMS', href: 'sms.create', active: 'sms.create', marker: 'S' },
-    { name: 'SMS History', href: 'sms.index', active: 'sms.index', marker: 'H' },
-];
 
 function NavItem({ item, mobile = false }) {
     const isActive = route().current(item.active);
@@ -41,6 +37,8 @@ function NavItem({ item, mobile = false }) {
 }
 
 function Brand() {
+    const { t } = useLanguage();
+
     return (
         <Link href={route('dashboard')} className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500 text-sm font-black text-white shadow-sm">
@@ -48,10 +46,10 @@ function Brand() {
             </span>
             <span>
                 <span className="block text-base font-bold tracking-normal text-white">
-                    SignalDesk
+                    {t('app_name')}
                 </span>
                 <span className="block text-xs font-medium text-slate-400">
-                    Trusted SMS operations
+                    {t('tagline')}
                 </span>
             </span>
         </Link>
@@ -66,7 +64,28 @@ export default function AuthenticatedLayout({
     children,
 }) {
     const user = usePage().props.auth.user;
+    const { t } = useLanguage();
     const [showingMobileNav, setShowingMobileNav] = useState(false);
+    const navigation = [
+        {
+            name: t('nav_dashboard'),
+            href: 'dashboard',
+            active: 'dashboard',
+            marker: 'D',
+        },
+        {
+            name: t('nav_send_sms'),
+            href: 'sms.create',
+            active: 'sms.create',
+            marker: 'S',
+        },
+        {
+            name: t('nav_sms_history'),
+            href: 'sms.index',
+            active: 'sms.index',
+            marker: 'H',
+        },
+    ];
 
     return (
         <div className="min-h-screen bg-slate-100 text-slate-950">
@@ -81,13 +100,13 @@ export default function AuthenticatedLayout({
 
                 <div className="mt-auto rounded-lg border border-white/10 bg-white/[0.04] p-4">
                     <p className="text-xs font-semibold uppercase text-slate-400">
-                        Provider
+                        {t('provider')}
                     </p>
                     <p className="mt-2 text-sm font-semibold text-white">
-                        Manual placeholder
+                        {t('provider_placeholder')}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-slate-400">
-                        Ready for Infobip, Twilio, Vonage, or Sinch.
+                        {t('provider_ready_note')}
                     </p>
                 </div>
             </aside>
@@ -105,7 +124,7 @@ export default function AuthenticatedLayout({
                                 }
                                 className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700"
                             >
-                                Menu
+                                {t('menu')}
                             </button>
                             <Link
                                 href={route('dashboard')}
@@ -115,7 +134,7 @@ export default function AuthenticatedLayout({
                                     SD
                                 </span>
                                 <span className="text-sm font-bold">
-                                    SignalDesk
+                                    {t('app_name')}
                                 </span>
                             </Link>
                         </div>
@@ -134,6 +153,7 @@ export default function AuthenticatedLayout({
                         </div>
 
                         <div className="ml-auto flex items-center gap-3">
+                            <LanguageToggle compact />
                             {actions}
 
                             <Dropdown>
@@ -160,14 +180,14 @@ export default function AuthenticatedLayout({
 
                                 <Dropdown.Content>
                                     <Dropdown.Link href={route('profile.edit')}>
-                                        Profile
+                                        {t('profile')}
                                     </Dropdown.Link>
                                     <Dropdown.Link
                                         href={route('logout')}
                                         method="post"
                                         as="button"
                                     >
-                                        Log Out
+                                        {t('logout')}
                                     </Dropdown.Link>
                                 </Dropdown.Content>
                             </Dropdown>

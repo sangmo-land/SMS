@@ -1,9 +1,10 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLanguage } from '@/i18n';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 
 function originTypeLabel(originType) {
     if (!originType) {
-        return 'Origin';
+        return 'origin';
     }
 
     return originType.split('\\').pop();
@@ -23,6 +24,7 @@ function statusClasses(status) {
 
 export default function Index({ messages, filters }) {
     const { flash } = usePage().props;
+    const { locale, t } = useLanguage();
     const { data, setData, get, processing } = useForm({
         search: filters.search || '',
         status: filters.status || '',
@@ -39,18 +41,18 @@ export default function Index({ messages, filters }) {
 
     return (
         <AuthenticatedLayout
-            title="SMS history"
-            eyebrow="Operations log"
+            title={t('nav_sms_history')}
+            eyebrow={t('operations_log')}
             actions={
                 <Link
                     href={route('sms.create')}
                     className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
                 >
-                    New SMS
+                    {t('new_message')}
                 </Link>
             }
         >
-            <Head title="SMS History" />
+            <Head title={t('nav_sms_history')} />
 
             <div className="space-y-6">
                 {flash?.success && (
@@ -69,7 +71,7 @@ export default function Index({ messages, filters }) {
                                 htmlFor="search"
                                 className="text-xs font-semibold uppercase text-slate-500"
                             >
-                                Search
+                                {t('search')}
                             </label>
                             <input
                                 id="search"
@@ -79,7 +81,7 @@ export default function Index({ messages, filters }) {
                                     setData('search', e.target.value)
                                 }
                                 className="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                placeholder="Recipient or message content"
+                                placeholder={t('search_placeholder')}
                             />
                         </div>
 
@@ -88,7 +90,7 @@ export default function Index({ messages, filters }) {
                                 htmlFor="status"
                                 className="text-xs font-semibold uppercase text-slate-500"
                             >
-                                Status
+                                {t('status')}
                             </label>
                             <select
                                 id="status"
@@ -98,12 +100,14 @@ export default function Index({ messages, filters }) {
                                 }
                                 className="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                             >
-                                <option value="">All statuses</option>
-                                <option value="pending">Pending</option>
-                                <option value="sent">Sent</option>
-                                <option value="failed">Failed</option>
-                                <option value="delivered">Delivered</option>
-                                <option value="draft">Draft</option>
+                                <option value="">{t('all_statuses')}</option>
+                                <option value="pending">{t('pending')}</option>
+                                <option value="sent">{t('sent')}</option>
+                                <option value="failed">{t('failed')}</option>
+                                <option value="delivered">
+                                    {t('delivered')}
+                                </option>
+                                <option value="draft">{t('draft')}</option>
                             </select>
                         </div>
 
@@ -112,7 +116,7 @@ export default function Index({ messages, filters }) {
                                 htmlFor="origin_type"
                                 className="text-xs font-semibold uppercase text-slate-500"
                             >
-                                Origin
+                                {t('origin')}
                             </label>
                             <select
                                 id="origin_type"
@@ -122,9 +126,9 @@ export default function Index({ messages, filters }) {
                                 }
                                 className="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                             >
-                                <option value="">All origins</option>
-                                <option value="network">Network</option>
-                                <option value="bank">Bank</option>
+                                <option value="">{t('all_origins')}</option>
+                                <option value="network">{t('network')}</option>
+                                <option value="bank">{t('bank')}</option>
                             </select>
                         </div>
 
@@ -134,13 +138,13 @@ export default function Index({ messages, filters }) {
                                 disabled={processing}
                                 className="rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-50"
                             >
-                                Filter
+                                {t('filter')}
                             </button>
                             <Link
                                 href={route('sms.index')}
                                 className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300"
                             >
-                                Reset
+                                {t('reset')}
                             </Link>
                         </div>
                     </form>
@@ -150,11 +154,12 @@ export default function Index({ messages, filters }) {
                     <div className="flex flex-col justify-between gap-3 border-b border-slate-200 px-6 py-5 sm:flex-row sm:items-center">
                         <div>
                             <h2 className="text-lg font-semibold text-slate-950">
-                                Message attempts
+                                {t('message_attempts')}
                             </h2>
                             <p className="mt-1 text-sm text-slate-500">
-                                {messages.total} records tracked for your
-                                account.
+                                {t('records_tracked', {
+                                    count: messages.total,
+                                })}
                             </p>
                         </div>
                     </div>
@@ -164,22 +169,22 @@ export default function Index({ messages, filters }) {
                             <thead className="bg-slate-50">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                        Recipient
+                                        {t('recipient')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                        Content
+                                        {t('content')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                        Origin
+                                        {t('origin')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                        Status
+                                        {t('status')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                        Provider
+                                        {t('provider')}
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                        Date
+                                        {t('date')}
                                     </th>
                                 </tr>
                             </thead>
@@ -191,11 +196,10 @@ export default function Index({ messages, filters }) {
                                             className="px-6 py-12 text-center"
                                         >
                                             <p className="text-sm font-semibold text-slate-950">
-                                                No SMS messages found.
+                                                {t('no_sms_found')}
                                             </p>
                                             <p className="mt-1 text-sm text-slate-500">
-                                                Create a new SMS or adjust your
-                                                filters.
+                                                {t('no_sms_found_copy')}
                                             </p>
                                         </td>
                                     </tr>
@@ -222,11 +226,13 @@ export default function Index({ messages, filters }) {
                                         <td className="whitespace-nowrap px-6 py-4 text-sm">
                                             <div className="font-semibold text-slate-950">
                                                 {message.origin?.name ??
-                                                    'Unknown'}
+                                                    t('not_selected')}
                                             </div>
                                             <div className="text-xs text-slate-500">
-                                                {originTypeLabel(
-                                                    message.origin_type,
+                                                {t(
+                                                    originTypeLabel(
+                                                        message.origin_type,
+                                                    ).toLowerCase(),
                                                 )}
                                             </div>
                                         </td>
@@ -236,16 +242,17 @@ export default function Index({ messages, filters }) {
                                                     message.status,
                                                 )}`}
                                             >
-                                                {message.status}
+                                                {t(message.status)}
                                             </span>
                                         </td>
                                         <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
-                                            {message.provider ?? 'Pending'}
+                                            {message.provider ??
+                                                t('provider_pending')}
                                         </td>
                                         <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                                             {new Date(
                                                 message.created_at,
-                                            ).toLocaleString()}
+                                            ).toLocaleString(locale)}
                                         </td>
                                     </tr>
                                 ))}

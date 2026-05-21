@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLanguage } from '@/i18n';
 import { Head, Link } from '@inertiajs/react';
 
 function StatCard({ label, value, detail, tone = 'slate' }) {
@@ -26,6 +27,7 @@ function StatCard({ label, value, detail, tone = 'slate' }) {
 }
 
 function StatusBadge({ status }) {
+    const { t } = useLanguage();
     const classes = {
         delivered: 'bg-emerald-100 text-emerald-800',
         failed: 'bg-red-100 text-red-800',
@@ -40,41 +42,41 @@ function StatusBadge({ status }) {
                 classes[status] || classes.draft
             }`}
         >
-            {status}
+            {t(status)}
         </span>
     );
 }
 
 export default function Dashboard({ stats, recentMessages }) {
+    const { locale, t } = useLanguage();
+
     return (
         <AuthenticatedLayout
-            title="Operations dashboard"
-            eyebrow="SignalDesk"
+            title={t('dashboard_title')}
+            eyebrow={t('dashboard_eyebrow')}
             actions={
                 <Link
                     href={route('sms.create')}
                     className="hidden rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:inline-flex"
                 >
-                    Send SMS
+                    {t('nav_send_sms')}
                 </Link>
             }
         >
-            <Head title="Dashboard" />
+            <Head title={t('dashboard_title')} />
 
             <section className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
                 <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
                     <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
                         <div>
                             <p className="text-sm font-semibold uppercase text-blue-600">
-                                SMS command center
+                                {t('sms_command_center')}
                             </p>
                             <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-normal text-slate-950">
-                                Send controlled messages from verified origins.
+                                {t('dashboard_headline')}
                             </h2>
                             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-                                Compose, track, and prepare provider-backed SMS
-                                delivery from networks and banks without letting
-                                users type unapproved sender names.
+                                {t('dashboard_copy')}
                             </p>
                         </div>
 
@@ -82,43 +84,45 @@ export default function Dashboard({ stats, recentMessages }) {
                             href={route('sms.create')}
                             className="inline-flex justify-center rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
                         >
-                            New message
+                            {t('new_message')}
                         </Link>
                     </div>
 
                     <div className="mt-8 grid gap-4 sm:grid-cols-3">
                         <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                             <p className="text-xs font-semibold uppercase text-slate-500">
-                                Active origins
+                                {t('active_origins')}
                             </p>
                             <p className="mt-2 text-2xl font-bold text-slate-950">
                                 {stats.active_networks + stats.active_banks}
                             </p>
                             <p className="mt-1 text-sm text-slate-500">
-                                {stats.active_networks} networks,{' '}
-                                {stats.active_banks} banks
+                                {t('networks_banks', {
+                                    networks: stats.active_networks,
+                                    banks: stats.active_banks,
+                                })}
                             </p>
                         </div>
                         <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                             <p className="text-xs font-semibold uppercase text-slate-500">
-                                Delivery rate
+                                {t('delivery_rate')}
                             </p>
                             <p className="mt-2 text-2xl font-bold text-slate-950">
                                 {stats.delivery_rate}%
                             </p>
                             <p className="mt-1 text-sm text-slate-500">
-                                Sent or delivered messages
+                                {t('sent_or_delivered')}
                             </p>
                         </div>
                         <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                             <p className="text-xs font-semibold uppercase text-slate-500">
-                                Provider
+                                {t('provider')}
                             </p>
                             <p className="mt-2 text-2xl font-bold text-slate-950">
-                                Ready
+                                {t('ready')}
                             </p>
                             <p className="mt-1 text-sm text-slate-500">
-                                Placeholder service installed
+                                {t('placeholder_service_installed')}
                             </p>
                         </div>
                     </div>
@@ -126,18 +130,20 @@ export default function Dashboard({ stats, recentMessages }) {
 
                 <div className="rounded-lg border border-slate-200 bg-slate-950 p-6 text-white shadow-sm">
                     <p className="text-sm font-semibold uppercase text-slate-400">
-                        Message policy
+                        {t('message_policy')}
                     </p>
                     <h3 className="mt-3 text-2xl font-bold tracking-normal">
-                        Origin names stay clean.
+                        {t('origin_clean_title')}
                     </h3>
                     <p className="mt-3 text-sm leading-6 text-slate-300">
-                        Every message is tied to a selected Network or Bank
-                        record. That gives you auditable sender origins today
-                        and room for new origin types later.
+                        {t('origin_clean_copy')}
                     </p>
                     <div className="mt-6 flex flex-wrap gap-2">
-                        {['Network', 'Bank', 'Provider-ready'].map((item) => (
+                        {[
+                            t('network'),
+                            t('bank'),
+                            t('provider_ready'),
+                        ].map((item) => (
                             <span
                                 key={item}
                                 className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200"
@@ -151,27 +157,27 @@ export default function Dashboard({ stats, recentMessages }) {
 
             <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
-                    label="Total"
+                    label={t('total')}
                     value={stats.total}
-                    detail="Messages created"
+                    detail={t('messages_created')}
                     tone="slate"
                 />
                 <StatCard
-                    label="Sent"
+                    label={t('sent')}
                     value={stats.sent}
-                    detail="Sent or delivered"
+                    detail={t('sent_or_delivered')}
                     tone="emerald"
                 />
                 <StatCard
-                    label="Pending"
+                    label={t('pending')}
                     value={stats.pending}
-                    detail="Awaiting provider state"
+                    detail={t('awaiting_provider_state')}
                     tone="amber"
                 />
                 <StatCard
-                    label="Failed"
+                    label={t('failed')}
                     value={stats.failed}
-                    detail="Needs attention"
+                    detail={t('needs_attention')}
                     tone="red"
                 />
             </section>
@@ -180,17 +186,17 @@ export default function Dashboard({ stats, recentMessages }) {
                 <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
                     <div>
                         <h3 className="text-base font-semibold text-slate-950">
-                            Recent activity
+                            {t('recent_activity')}
                         </h3>
                         <p className="mt-1 text-sm text-slate-500">
-                            Latest SMS attempts from your account.
+                            {t('latest_attempts')}
                         </p>
                     </div>
                     <Link
                         href={route('sms.index')}
                         className="text-sm font-semibold text-blue-700 hover:text-blue-800"
                     >
-                        View all
+                        {t('view_all')}
                     </Link>
                 </div>
 
@@ -199,16 +205,16 @@ export default function Dashboard({ stats, recentMessages }) {
                         <thead className="bg-slate-50">
                             <tr>
                                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                    Recipient
+                                    {t('recipient')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                    Origin
+                                    {t('origin')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                    Status
+                                    {t('status')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                    Date
+                                    {t('date')}
                                 </th>
                             </tr>
                         </thead>
@@ -219,7 +225,7 @@ export default function Dashboard({ stats, recentMessages }) {
                                         colSpan="4"
                                         className="px-6 py-10 text-center text-sm text-slate-500"
                                     >
-                                        No messages yet.
+                                        {t('no_messages_yet')}
                                     </td>
                                 </tr>
                             )}
@@ -238,7 +244,7 @@ export default function Dashboard({ stats, recentMessages }) {
                                     <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                                         {new Date(
                                             message.created_at,
-                                        ).toLocaleString()}
+                                        ).toLocaleString(locale)}
                                     </td>
                                 </tr>
                             ))}
