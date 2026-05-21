@@ -61,6 +61,12 @@ export default function Index({ messages, filters }) {
                     </div>
                 )}
 
+                {flash?.error && (
+                    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                        {flash.error}
+                    </div>
+                )}
+
                 <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                     <form
                         onSubmit={applyFilters}

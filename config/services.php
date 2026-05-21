@@ -28,11 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    'infobip' => [
-        'base_url' => rtrim(env('INFOBIP_BASE_URL', 'https://api.infobip.com'), '/'),
-        'api_key' => env('INFOBIP_API_KEY'),
-        'default_sender' => env('INFOBIP_DEFAULT_SENDER', 'InfoSMS'),
-        'timeout' => (int) env('INFOBIP_TIMEOUT', 15),
+    'twilio' => [
+        'base_url' => rtrim(env('TWILIO_BASE_URL', 'https://api.twilio.com'), '/'),
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'from' => env('TWILIO_FROM_NUMBER'),
+        'messaging_service_sid' => env('TWILIO_MESSAGING_SERVICE_SID'),
+        'ca_bundle' => env('TWILIO_CA_BUNDLE'),
+        'verify_ssl' => env('TWILIO_VERIFY_SSL', true),
+        'timeout' => (int) env('TWILIO_TIMEOUT', 15),
     ],
 
     'slack' => [

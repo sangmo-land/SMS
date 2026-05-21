@@ -9,6 +9,8 @@ use App\Services\Sms\SmsProviderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -69,11 +71,30 @@ class SmsMessageController extends Controller
 
     public function store(Request $request, SmsProviderService $smsProviderService): RedirectResponse
     {
+        $rawRecipientPhone = $request->string('recipient_phone')->toString();
+
+        if (preg_match('/[A-Za-z]/', $rawRecipientPhone)) {
+            throw ValidationException::withMessages([
+                'recipient_phone' => 'Enter a real recipient number in international format, for example +237612345678. Do not use placeholder letters.',
+            ]);
+        }
+
+        $request->merge([
+            'recipient_phone' => $this->normalizeRecipientPhone($rawRecipientPhone),
+        ]);
+
         $validated = $request->validate([
-            'recipient_phone' => ['required', 'string', 'max:30'],
+            'recipient_phone' => [
+                'required',
+                'string',
+                'max:16',
+                'regex:/^\+[1-9]\d{7,14}$/',
+            ],
             'content' => ['required', 'string', 'max:1000'],
             'origin_category' => ['required', 'in:network,bank'],
             'origin_id' => ['required', 'integer'],
+        ], [
+            'recipient_phone.regex' => 'Enter a real recipient number in international format, for example +237612345678. Do not use placeholder letters.',
         ]);
 
         $origin = $validated['origin_category'] === 'network'
@@ -91,8 +112,25 @@ class SmsMessageController extends Controller
 
         $smsProviderService->send($message);
 
+        if ($message->status === 'failed') {
+            return redirect()
+                ->route('sms.index')
+                ->with('error', $message->error_message ?? 'Twilio could not send the SMS message.');
+        }
+
         return redirect()
             ->route('sms.index')
-            ->with('success', 'SMS message saved successfully.');
+            ->with('success', 'SMS message sent successfully.');
+    }
+
+    private function normalizeRecipientPhone(string $phone): string
+    {
+        $normalized = Str::of($phone)
+            ->trim()
+            ->replaceMatches('/[^\d+]/', '')
+            ->replaceMatches('/(?!^)\+/', '')
+            ->toString();
+
+        return Str::startsWith($normalized, '+') ? $normalized : '+'.$normalized;
     }
 }

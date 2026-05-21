@@ -11,58 +11,58 @@ class SmsProviderService
     public function send(SmsMessage $message): SmsMessage
     {
         try {
-            $baseUrl = config('services.infobip.base_url');
-            $apiKey = config('services.infobip.api_key');
+            $baseUrl = config('services.twilio.base_url');
+            $accountSid = config('services.twilio.account_sid');
+            $authToken = config('services.twilio.auth_token');
+            $messagingServiceSid = config('services.twilio.messaging_service_sid');
+            $from = config('services.twilio.from');
 
-            if (! $apiKey) {
-                throw new \RuntimeException('Infobip API key is not configured.');
+            if (! $accountSid || ! $authToken) {
+                throw new \RuntimeException('Twilio account SID and auth token are not configured.');
+            }
+
+            if (! $messagingServiceSid && ! $from) {
+                throw new \RuntimeException('Twilio from number or messaging service SID is not configured.');
             }
 
             $message->loadMissing('origin');
 
-            $response = Http::withHeaders([
-                'Authorization' => 'App '.$apiKey,
-                'Accept' => 'application/json',
-                'Content-Type' => 'application/json',
-            ])
-                ->timeout(config('services.infobip.timeout'))
-                ->post($baseUrl.'/sms/3/messages', [
-                    'messages' => [
-                        [
-                            'from' => $this->senderFor($message),
-                            'destinations' => [
-                                [
-                                    'to' => $this->recipientFor($message),
-                                ],
-                            ],
-                            'text' => $message->content,
-                        ],
-                    ],
-                ]);
+            $payload = [
+                'To' => $this->recipientFor($message),
+                'Body' => $message->content,
+            ];
 
-            if ($response->failed()) {
-                throw new \RuntimeException(
-                    $response->json('requestError.serviceException.text')
-                    ?? $response->json('message')
-                    ?? 'Infobip rejected the SMS request.'
-                );
+            if ($messagingServiceSid) {
+                $payload['MessagingServiceSid'] = $messagingServiceSid;
+            } else {
+                $payload['From'] = $from;
             }
 
-            $providerMessage = $response->json('messages.0', []);
-            $providerStatus = Str::upper($providerMessage['status']['groupName'] ?? '');
+            $response = Http::asForm()
+                ->withOptions($this->httpOptions())
+                ->withBasicAuth($accountSid, $authToken)
+                ->timeout(config('services.twilio.timeout'))
+                ->post("{$baseUrl}/2010-04-01/Accounts/{$accountSid}/Messages.json", $payload);
+
+            if ($response->failed()) {
+                throw new \RuntimeException($this->failedResponseMessage($response->json()));
+            }
+
+            $status = $this->statusFor($response->json('status'));
 
             $message->update([
-                'provider' => 'infobip',
-                'provider_message_id' => $providerMessage['messageId'] ?? null,
-                'status' => $providerStatus === 'REJECTED' ? 'failed' : 'sent',
-                'error_message' => $providerStatus === 'REJECTED'
-                    ? ($providerMessage['status']['description'] ?? 'Infobip rejected the message.')
+                'provider' => 'twilio',
+                'provider_message_id' => $response->json('sid'),
+                'status' => $status,
+                'error_message' => $status === 'failed'
+                    ? ($response->json('error_message') ?? 'Twilio could not send the message.')
                     : null,
                 'sent_at' => now(),
+                'delivered_at' => $status === 'delivered' ? now() : null,
             ]);
         } catch (\Throwable $e) {
             $message->update([
-                'provider' => 'infobip',
+                'provider' => 'twilio',
                 'status' => 'failed',
                 'error_message' => $e->getMessage(),
             ]);
@@ -71,23 +71,55 @@ class SmsProviderService
         return $message;
     }
 
-    private function senderFor(SmsMessage $message): string
-    {
-        $candidate = $message->origin?->code ?: $message->origin?->name;
-        $sender = Str::of($candidate ?: config('services.infobip.default_sender'))
-            ->replaceMatches('/[^A-Za-z0-9]/', '')
-            ->substr(0, 11)
-            ->toString();
-
-        return strlen($sender) >= 3
-            ? $sender
-            : config('services.infobip.default_sender');
-    }
-
     private function recipientFor(SmsMessage $message): string
     {
-        return Str::of($message->recipient_phone)
-            ->replaceMatches('/[^0-9]/', '')
+        $phone = Str::of($message->recipient_phone)
+            ->replaceMatches('/[^\d+]/', '')
             ->toString();
+
+        return Str::startsWith($phone, '+') ? $phone : '+'.$phone;
+    }
+
+    private function httpOptions(): array
+    {
+        $caBundle = $this->caBundlePath();
+
+        return [
+            'verify' => $caBundle ?: (bool) config('services.twilio.verify_ssl', true),
+        ];
+    }
+
+    private function caBundlePath(): ?string
+    {
+        $path = config('services.twilio.ca_bundle');
+
+        if (! $path) {
+            return null;
+        }
+
+        return preg_match('/^[A-Za-z]:[\\\\\\/]/', $path) || Str::startsWith($path, ['/', '\\'])
+            ? $path
+            : base_path($path);
+    }
+
+    private function failedResponseMessage(array $response): string
+    {
+        $code = $response['code'] ?? null;
+        $message = $response['message'] ?? null;
+
+        if ($code === 21211 || Str::contains($message, "Invalid 'To' Phone Number")) {
+            return 'The recipient phone number is not valid for Twilio. Enter a real E.164 number, for example +237612345678.';
+        }
+
+        return $message ?? 'Twilio rejected the SMS request.';
+    }
+
+    private function statusFor(?string $twilioStatus): string
+    {
+        return match ($twilioStatus) {
+            'delivered' => 'delivered',
+            'failed', 'undelivered' => 'failed',
+            default => 'sent',
+        };
     }
 }

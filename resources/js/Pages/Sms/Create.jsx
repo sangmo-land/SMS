@@ -37,6 +37,12 @@ export default function Create({ networks, banks }) {
         post(route('sms.store'));
     }
 
+    function normalizePhoneInput(value) {
+        const stripped = value.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+
+        return stripped.startsWith('+') ? stripped : `+${stripped}`;
+    }
+
     return (
         <AuthenticatedLayout
             title={t('compose_title')}
@@ -71,10 +77,16 @@ export default function Create({ networks, banks }) {
                             />
                             <TextInput
                                 id="recipient_phone"
-                                type="text"
+                                type="tel"
+                                inputMode="tel"
+                                maxLength="16"
+                                pattern="^\+[1-9]\d{7,14}$"
                                 value={data.recipient_phone}
                                 onChange={(e) =>
-                                    setData('recipient_phone', e.target.value)
+                                    setData(
+                                        'recipient_phone',
+                                        normalizePhoneInput(e.target.value),
+                                    )
                                 }
                                 className="mt-2 block w-full"
                                 placeholder={t('recipient_placeholder')}
